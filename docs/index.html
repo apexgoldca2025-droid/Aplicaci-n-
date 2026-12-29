@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PublicaCI — Publica tu App en 1 Clic a App Store y Google Play</title>
+  <style>
+    :root {
+      --bg: #0a0b0d;
+      --surface: #121418;
+      --elevated: #191c22;
+      --code-bg: #0d0f13;
+      --border: #262c36;
+      --border-lime: #475e18;
+      --lime: #c2f538;
+      --lime-soft: #1f2a0f;
+      --coral: #ff6e75;
+      --coral-bg: #1c1215;
+      --coral-border: #5a2a30;
+      --cyan: #63e2e8;
+      --amber: #ffce5c;
+      --green: #3edb8f;
+      --text: #f3f5f8;
+      --muted: #a3acba;
+      --dim: #6e7785;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+    }
+    code, pre, .mono {
+      font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    .layout {
+      display: grid;
+      grid-template-columns: 270px minmax(0, 1fr);
+      max-width: 1240px;
+      margin: 0 auto;
+      gap: 24px;
+      padding: 20px;
+    }
+    aside {
+      position: sticky;
+      top: 20px;
+      align-self: start;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+    }
+    .brand {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-bottom: 14px;
+    }
+    .brand strong { color: var(--text); }
+    .brand span { color: var(--lime); }
+    .toc-title {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--lime);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin: 14px 0 8px;
+    }
+    .toc a {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--muted);
+      padding: 9px 10px;
+      border-radius: 10px;
+      font-size: 13px;
+      margin-bottom: 4px;
+      border: 1px solid transparent;
+    }
+    .toc a:hover, .toc a.active {
+      background: var(--lime-soft);
+      border-color: var(--border-lime);
+      color: var(--lime);
+    }
+    .toc-num {
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      background: var(--elevated);
+      display: grid;
+      place-items: center;
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--lime);
+      flex-shrink: 0;
+    }
+    main { display: flex; flex-direction: column; gap: 20px; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 22px;
+    }
+    .hero {
+      background: linear-gradient(135deg, rgba(31,42,15,0.85), var(--surface) 55%, var(--elevated));
+      border-color: var(--border-lime);
+    }
+    .pill {
+      display: inline-block;
+      background: var(--lime);
+      color: #0e1306;
+      font-weight: 800;
+      font-size: 11px;
+      letter-spacing: 0.06em;
+      padding: 5px 10px;
+      border-radius: 6px;
+      text-transform: uppercase;
+    }
+    h1 {
+      font-size: clamp(28px, 4vw, 42px);
+      line-height: 1.08;
+      letter-spacing: -0.03em;
+      margin: 14px 0 10px;
+    }
+    h1 .accent { color: var(--lime); }
+    h2 { font-size: 21px; margin: 4px 0 10px; letter-spacing: -0.02em; }
+    .eyebrow {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--lime);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    .muted { color: var(--muted); font-size: 14px; }
+    .inline-code {
+      background: var(--elevated);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 2px 6px;
+      font-size: 12px;
+      color: var(--lime);
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .plan {
+      background: var(--elevated);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      cursor: pointer;
+    }
+    .plan.selected {
+      background: var(--lime-soft);
+      border-color: var(--lime);
+    }
+    .plan-badge { font-size: 11px; font-weight: 800; color: var(--lime); letter-spacing: 0.05em; }
+    .secret-item {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      background: var(--elevated);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-top: 10px;
+    }
+    .secret-item.done {
+      border-color: rgba(62,219,143,0.6);
+      background: rgba(17,41,29,0.5);
+    }
+    .secret-item input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--green);
+      margin-top: 2px;
+      cursor: pointer;
+    }
+    .secret-name { color: var(--lime); font-size: 12px; font-weight: 700; }
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+    label.field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    label.field input, label.field select {
+      background: var(--code-bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 13px;
+      outline: none;
+    }
+    label.field input:focus, label.field select:focus { border-color: var(--lime); }
+    .code-wrap {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      margin-top: 12px;
+    }
+    .code-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 12px;
+      background: var(--elevated);
+      border-bottom: 1px solid var(--border);
+      font-size: 12px;
+    }
+    pre {
+      margin: 0;
+      padding: 14px;
+      font-size: 12px;
+      line-height: 1.55;
+      overflow-x: auto;
+      color: #e6edf3;
+    }
+    .btn {
+      background: var(--lime);
+      color: #0e1306;
+      border: 0;
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-weight: 700;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .btn-outline {
+      background: transparent;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-weight: 600;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .tip {
+      background: var(--coral-bg);
+      border-color: var(--coral-border);
+    }
+    .tip .eyebrow { color: var(--coral); }
+    .tip-box {
+      background: var(--code-bg);
+      border: 1px solid var(--coral-border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-top: 10px;
+      font-size: 14px;
+      color: var(--muted);
+    }
+    .tip-box strong { color: var(--coral); }
+    .progress-bar {
+      height: 7px;
+      background: var(--elevated);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 8px;
+    }
+    .progress-bar > div {
+      height: 100%;
+      width: 0%;
+      background: var(--lime);
+      transition: width 0.2s ease;
+    }
+    .cost-box {
+      margin-top: 14px;
+      background: var(--elevated);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+    }
+    .cost-box input[type="range"] { width: 100%; accent-color: var(--lime); }
+    .footer {
+      display: flex;
+      justify-content: space-between;
+      color: var(--dim);
+      font-size: 12px;
+      padding: 8px 4px 28px;
+    }
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: var(--lime);
+      color: #0e1306;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: all 0.2s ease;
+      pointer-events: none;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+    @media (max-width: 860px) {
+      .layout { grid-template-columns: 1fr; padding: 12px; }
+      aside { position: static; }
+      .grid-2, .form-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <aside>
+      <div class="brand"><strong>✦ R2E2 AI</strong><span>@r2e2.ai</span></div>
+      <div class="toc-title">Índice paso a paso</div>
+      <nav class="toc">
+        <a href="#inicio" class="active"><span class="toc-num">00</span>Inicio y progreso</a>
+        <a href="#costos"><span class="toc-num">01</span>Costos reales en GitHub</a>
+        <a href="#secretos"><span class="toc-num">02</span>Caja fuerte (4 secretos)</a>
+        <a href="#formulario"><span class="toc-num">03</span>Formulario interactivo</a>
+        <a href="#fastfile"><span class="toc-num">04</span>Fastfile (setup_ci)</a>
+        <a href="#workflow"><span class="toc-num">05</span>Workflow paralelo</a>
+        <a href="#prompt"><span class="toc-num">06</span>Tip rápido (Prompt IA)</a>
+      </nav>
+      <div style="margin-top:16px;">
+        <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--muted);">
+          <span>Secretos listos</span>
+          <strong id="sidebar-progress" style="color:var(--lime)">0/4</strong>
+        </div>
+        <div class="progress-bar"><div id="sidebar-bar"></div></div>
+      </div>
+    </aside>
+
+    <main>
+      <section id="inicio" class="card hero">
+        <span class="pill">Guía paso a paso · Automatización móvil</span>
+        <h1>Publica tu App en <span class="accent">1 Clic</span> a App Store y Google Play</h1>
+        <p class="muted">
+          Olvídate de dejar tu computadora encendida toda la noche o subir archivos pesados a mano.
+          Con <strong>GitHub Actions</strong> y <strong>Fastlane</strong>, la nube compila tu versión de
+          iPhone en una Mac real y tu versión de Android en otro servidor al mismo tiempo mientras duermes.
+        </p>
+      </section>
+
+      <section id="costos" class="card">
+        <div class="eyebrow">01 · Costos reales en GitHub</div>
+        <h2>¿Cuánto cuesta usar las computadoras en la nube?</h2>
+        <div class="grid-2">
+          <div class="plan" id="plan-public" onclick="setVisibility('public')">
+            <div class="plan-badge">PROYECTO PÚBLICO · $0 USD</div>
+            <p class="muted" style="margin:6px 0 0;">Uso ilimitado y 100% gratis tanto en la Mac real (<code class="inline-code">macos-latest</code>) como en el servidor Android (<code class="inline-code">ubuntu-latest</code>).</p>
+          </div>
+          <div class="plan selected" id="plan-private" onclick="setVisibility('private')">
+            <div class="plan-badge">PROYECTO PRIVADO · $12 USD/MES INCLUIDOS</div>
+            <p class="muted" style="margin:6px 0 0;">GitHub Free te regala $12 USD mensuales de cómputo: alcanza para ~190 minutos gratis en Mac al mes ($0.062/min si te pasas).</p>
+          </div>
+        </div>
+        <div class="cost-box">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span id="cost-label" style="font-size:13px;">15 deploys × 12 min = 180 min Mac/mes</span>
+            <strong id="cost-value" style="color:var(--green);font-size:18px;">$0.00 USD</strong>
+          </div>
+          <input id="builds-range" type="range" min="1" max="50" value="15" oninput="updateAll()" />
+          <div id="cost-helper" class="muted" style="font-size:12px;">Dentro de tus ~190 minutos gratis mensuales en macOS.</div>
+        </div>
+      </section>
+
+      <section id="secretos" class="card">
+        <div class="eyebrow">02 · Caja fuerte digital (GitHub Secrets)</div>
+        <h2>Guarda estos 4 permisos una sola vez</h2>
+        <p class="muted">En tu repositorio ve a <code class="inline-code">Settings → Secrets and variables → Actions</code> y agrega estas 4 llaves privadas para que la nube pueda firmar y subir tu app sola:</p>
+        <div id="secrets-list"></div>
+      </section>
+
+      <section id="formulario" class="card">
+        <div class="eyebrow">03 · Formulario interactivo</div>
+        <h2>Personaliza tu configuración de GitHub Actions</h2>
+        <p class="muted">Cualquier cambio aquí actualiza al instante tu <code class="inline-code">Fastfile</code>, <code class="inline-code">release.yml</code> y el prompt de IA.</p>
+        <div class="form-grid">
+          <label class="field">Nombre / Esquema iOS
+            <input id="f-scheme" type="text" value="MiApp" oninput="updateAll()" />
+          </label>
+          <label class="field">Package Name / Bundle ID
+            <input id="f-package" type="text" value="com.aistudio.publicaci.krtvqx" oninput="updateAll()" />
+          </label>
+          <label class="field">Rama principal
+            <input id="f-branch" type="text" value="main" oninput="updateAll()" />
+          </label>
+          <label class="field">Nombre del Workflow
+            <input id="f-wf-name" type="text" value="Publicar iOS y Android" oninput="updateAll()" />
+          </label>
+          <label class="field">Plataformas objetivo
+            <select id="f-platform" onchange="updateAll()">
+              <option value="both">iOS + Android en paralelo</option>
+              <option value="ios">Solo iOS (macos-latest)</option>
+              <option value="android">Solo Android (ubuntu-latest)</option>
+            </select>
+          </label>
+          <label class="field">Track de Google Play
+            <select id="f-track" onchange="updateAll()">
+              <option value="internal">internal (Prueba interna)</option>
+              <option value="beta">beta (Beta cerrada)</option>
+              <option value="production">production (Producción)</option>
+            </select>
+          </label>
+          <label class="field">Minutos por build en Mac
+            <input id="f-mac-min" type="number" min="3" max="45" value="12" oninput="updateAll()" />
+          </label>
+          <label class="field" style="justify-content:center;">
+            <span><input id="f-setup-ci" type="checkbox" checked onchange="updateAll()" /> Activar <code class="inline-code">setup_ci if ENV['CI']</code></span>
+          </label>
+        </div>
+      </section>
+
+      <section id="fastfile" class="card">
+        <div class="eyebrow">04 · Regla de desbloqueo automático</div>
+        <h2>Evita que la Mac en la nube se trabe pidiendo contraseña</h2>
+        <p class="muted">En tu archivo <code class="inline-code">fastlane/Fastfile</code> agrega <code class="inline-code">setup_ci</code> al inicio del carril de iOS. Esto crea un llavero temporal desbloqueado para que macOS nunca se detenga a mitad de la noche:</p>
+        <div class="code-wrap">
+          <div class="code-bar">
+            <span class="mono">fastlane/Fastfile</span>
+            <div style="display:flex;gap:8px;">
+              <button class="btn-outline" onclick="downloadFile('Fastfile', currentFastfile)">Descargar</button>
+              <button class="btn" onclick="copyText('Fastfile', currentFastfile)">Copiar</button>
+            </div>
+          </div>
+          <pre><code id="code-fastfile"></code></pre>
+        </div>
+      </section>
+
+      <section id="workflow" class="card">
+        <div class="eyebrow">05 · Las instrucciones en la nube</div>
+        <h2>Archivo único para iPhone y Android en paralelo</h2>
+        <p class="muted">Guarda este archivo como <code class="inline-code">.github/workflows/release.yml</code> en tu proyecto. Cada vez que envíes una actualización a <code class="inline-code" id="branch-badge">main</code>, ambos servidores arrancan a la vez:</p>
+        <div class="code-wrap">
+          <div class="code-bar">
+            <span class="mono">.github/workflows/release.yml</span>
+            <div style="display:flex;gap:8px;">
+              <button class="btn-outline" onclick="downloadFile('release.yml', currentWorkflow)">Descargar</button>
+              <button class="btn" onclick="copyText('release.yml', currentWorkflow)">Copiar</button>
+            </div>
+          </div>
+          <pre><code id="code-workflow"></code></pre>
+        </div>
+      </section>
+
+      <section id="prompt" class="card tip">
+        <div class="eyebrow">Tip rápido si no quieres escribir código</div>
+        <h2>Pídele a tu asistente de IA que lo configure por ti</h2>
+        <div class="tip-box">
+          <strong>PROMPT</strong> <em id="prompt-text"></em>
+          <div style="margin-top:12px;">
+            <button class="btn" style="background:var(--coral);" onclick="copyText('Prompt IA', currentPrompt)">Copiar prompt</button>
+          </div>
+        </div>
+      </section>
+
+      <div class="footer">
+        <span>R2E2 AI · Tecnología e IA explicada fácil</span>
+        <span style="color:var(--lime);">@r2e2.ai</span>
+      </div>
+    </main>
+  </div>
+  <div id="toast" class="toast">Copiado</div>
+
+  <script>
+    const SECRETS = [
+      { id: "APP_STORE_CONNECT_API_KEY", desc: "Tu llave oficial de App Store Connect para subir compilaciones a TestFlight/App Store." },
+      { id: "MATCH_PASSWORD", desc: "La contraseña de tus certificados de iPhone gestionados con Fastlane Match." },
+      { id: "ANDROID_KEYSTORE", desc: "Tu llave privada de firma para aplicaciones de Android (codificada en base64)." },
+      { id: "PLAY_STORE_JSON", desc: "El archivo JSON de cuenta de servicio de Google Play Console." }
+    ];
+    let visibility = "private";
+    let checked = JSON.parse(localStorage.getItem("publicaci_secrets") || "{}");
+    let currentFastfile = "";
+    let currentWorkflow = "";
+    let currentPrompt = "";
+
+    function renderSecrets() {
+      const container = document.getElementById("secrets-list");
+      container.innerHTML = "";
+      let count = 0;
+      SECRETS.forEach((s, i) => {
+        const isDone = !!checked[s.id];
+        if (isDone) count++;
+        const el = document.createElement("div");
+        el.className = "secret-item" + (isDone ? " done" : "");
+        el.innerHTML = `
+          <input type="checkbox" ${isDone ? "checked" : ""} onchange="toggleSecret('${s.id}')" />
+          <div style="flex:1;">
+            <div class="secret-name mono">${i + 1}. ${s.id}</div>
+            <div class="muted" style="font-size:13px;">${s.desc}</div>
+          </div>
+          <button class="btn-outline" onclick="copyText('${s.id}', '${s.id}')">Copiar</button>
+        `;
+        container.appendChild(el);
+      });
+      document.getElementById("sidebar-progress").textContent = `${count}/4`;
+      document.getElementById("sidebar-bar").style.width = `${(count / 4) * 100}%`;
+    }
+
+    function toggleSecret(id) {
+      checked[id] = !checked[id];
+      localStorage.setItem("publicaci_secrets", JSON.stringify(checked));
+      renderSecrets();
+    }
+
+    function setVisibility(v) {
+      visibility = v;
+      document.getElementById("plan-public").classList.toggle("selected", v === "public");
+      document.getElementById("plan-private").classList.toggle("selected", v === "private");
+      updateAll();
+    }
+
+    function updateAll() {
+      const scheme = document.getElementById("f-scheme").value.trim() || "MiApp";
+      const pkg = document.getElementById("f-package").value.trim() || "com.example.app";
+      const branch = document.getElementById("f-branch").value.trim() || "main";
+      const wfName = document.getElementById("f-wf-name").value.trim() || "Publicar iOS y Android";
+      const platform = document.getElementById("f-platform").value;
+      const track = document.getElementById("f-track").value;
+      const setupCi = document.getElementById("f-setup-ci").checked;
+      const macMin = Math.max(3, parseInt(document.getElementById("f-mac-min").value || "12", 10));
+      const builds = parseInt(document.getElementById("builds-range").value, 10);
+
+      const totalMac = platform === "android" ? 0 : macMin * builds;
+      const extraMin = visibility === "public" ? 0 : Math.max(0, totalMac - 190);
+      const cost = extraMin * 0.062;
+
+      document.getElementById("cost-label").textContent = `${builds} deploys × ${macMin} min = ${totalMac} min Mac/mes`;
+      document.getElementById("cost-value").textContent = `$${cost.toFixed(2)} USD`;
+      document.getElementById("cost-value").style.color = cost > 0 ? "var(--coral)" : "var(--green)";
+      document.getElementById("cost-helper").textContent = visibility === "public"
+        ? "Repositorio público: minutos ilimitados y $0 USD."
+        : extraMin === 0
+          ? `${totalMac} / 190 min gratis usados en Mac este mes.`
+          : `${extraMin} min extra a $0.062/min sobre los 190 min incluidos.`;
+
+      const setupLine = setupCi ? "    setup_ci if ENV['CI']\n" : "";
+      const iosFast = `platform :ios do\n  lane :beta do\n${setupLine}    match(type: "appstore", readonly: true)\n    build_app(scheme: "${scheme}")\n    upload_to_testflight\n  end\nend`;
+      const androidFast = `platform :android do\n  lane :deploy do\n    gradle(task: "clean bundleRelease")\n    upload_to_play_store(\n      track: "${track}",\n      json_key_data: ENV["PLAY_STORE_JSON"]\n    )\n  end\nend`;
+      currentFastfile = platform === "both" ? `${iosFast}\n\n${androidFast}` : platform === "ios" ? iosFast : androidFast;
+
+      const iosJob = `  ios:\n    runs-on: macos-latest\n    steps:\n      - uses: actions/checkout@v4\n      - uses: ruby/setup-ruby@v1\n        with:\n          ruby-version: '3.2'\n          bundler-cache: true\n      - run: bundle exec fastlane ios beta\n        env:\n          APP_STORE_CONNECT_API_KEY: \${{ secrets.APP_STORE_CONNECT_API_KEY }}\n          MATCH_PASSWORD: \${{ secrets.MATCH_PASSWORD }}`;
+      const androidJob = `  android:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - uses: ruby/setup-ruby@v1\n        with:\n          ruby-version: '3.2'\n          bundler-cache: true\n      - name: Decodificar keystore Android\n        env:\n          ANDROID_KEYSTORE: \${{ secrets.ANDROID_KEYSTORE }}\n        run: |\n          if [ -n "$ANDROID_KEYSTORE" ]; then\n            echo "$ANDROID_KEYSTORE" | base64 --decode > my-upload-key.jks\n          fi\n      - run: bundle exec fastlane android deploy\n        env:\n          PLAY_STORE_JSON: \${{ secrets.PLAY_STORE_JSON }}`;
+      const jobs = platform === "both" ? `${iosJob}\n\n${androidJob}` : platform === "ios" ? iosJob : androidJob;
+      currentWorkflow = `name: ${wfName}\non:\n  push:\n    branches: [ ${branch} ]\n  workflow_dispatch:\n\njobs:\n${jobs}`;
+      currentPrompt = `Configura Fastlane ${setupCi ? "con setup_ci if ENV['CI'] " : ""}y un workflow de GitHub Actions en paralelo (${platform === "both" ? "macos-latest y ubuntu-latest" : platform === "ios" ? "macos-latest" : "ubuntu-latest"}) para la rama ${branch} de mi app ${scheme} (${pkg}) usando mis 4 secretos.`;
+
+      document.getElementById("code-fastfile").textContent = currentFastfile;
+      document.getElementById("code-workflow").textContent = currentWorkflow;
+      document.getElementById("branch-badge").textContent = branch;
+      document.getElementById("prompt-text").textContent = `«${currentPrompt}»`;
+    }
+
+    function copyText(label, text) {
+      navigator.clipboard.writeText(text).then(() => showToast(`Copiado: ${label}`));
+    }
+
+    function downloadFile(name, content) {
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([content], { type: "text/plain" }));
+      a.download = name;
+      a.click();
+      URL.revokeObjectURL(a.href);
+      showToast(`Descargado: ${name}`);
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      setTimeout(() => t.classList.remove("show"), 1800);
+    }
+
+    renderSecrets();
+    updateAll();
+  </script>
+</body>
+</html>

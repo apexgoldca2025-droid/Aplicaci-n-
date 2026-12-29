@@ -1,0 +1,6 @@
+{
+  "name": "PublicaCI",
+  "description": "Guía paso a paso con índice, formulario interactivo y generador de GitHub Actions y Fastlane para publicar tu app en App Store y Google Play.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

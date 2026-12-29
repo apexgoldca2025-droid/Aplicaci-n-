@@ -1,0 +1,22 @@
+default_platform(:ios)
+
+platform :ios do
+  desc "Desbloquea el llavero en CI, firma con Match y sube a TestFlight"
+  lane :beta do
+    setup_ci if ENV['CI']
+    match(type: "appstore", readonly: true)
+    build_app(scheme: "MiApp")
+    upload_to_testflight
+  end
+end
+
+platform :android do
+  desc "Compila el AAB firmado y lo sube a Google Play Console"
+  lane :deploy do
+    gradle(task: "clean bundleRelease")
+    upload_to_play_store(
+      track: "internal",
+      json_key_data: ENV["PLAY_STORE_JSON"]
+    )
+  end
+end

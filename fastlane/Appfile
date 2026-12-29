@@ -1,0 +1,5 @@
+app_identifier("com.aistudio.publicaci.krtvqx")
+apple_id("tu-correo@ejemplo.com")
+
+package_name("com.aistudio.publicaci.krtvqx")
+json_key_file(ENV["PLAY_STORE_JSON_PATH"])
